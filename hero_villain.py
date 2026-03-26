@@ -1,11 +1,7 @@
 from logic import *
 from itertools import permutations
 
-# CS 362 - Assignment 3
-# Figure out which faction each Rocinante crew member belongs to.
-
 # Each variable is True if that character belongs to that faction.
-# Format: <character>_is_<faction>
 
 holden_is_mcrn, holden_is_belters, holden_is_opa, holden_is_un = vars(
     'holden_is_mcrn', 'holden_is_belters', 'holden_is_opa', 'holden_is_un'
@@ -21,13 +17,8 @@ nagata_is_mcrn, nagata_is_belters, nagata_is_opa, nagata_is_un = vars(
 )
 
 
-# Given facts:
-# Fact 1: Holden is United Nations
-# Fact 2: Nagata is Belters or OPA
-# Fact 3: Miller is not MCRN
 
-
-# Step 1: Holden is UN, so he can't also be MCRN
+# Holden is UN, so he can't also be MCRN
 print("=" * 55)
 print("Step 1: Holden is UN => Holden is NOT MCRN")
 print("=" * 55)
@@ -40,7 +31,7 @@ step1.print_truth_table()
 print("Valid:", step1.is_valid(), "\n")
 
 
-# Step 2: Nagata is Belters or OPA, so she can't be MCRN
+# Nagata is Belters or OPA, so she can't be MCRN
 print("=" * 55)
 print("Step 2: Nagata is Belters or OPA => Nagata is NOT MCRN")
 print("=" * 55)
@@ -53,7 +44,7 @@ step2.print_truth_table()
 print("Valid:", step2.is_valid(), "\n")
 
 
-# Step 3: Someone has to be MCRN. Holden, Miller, and Nagata are all ruled out,
+# Someone has to be MCRN. Holden, Miller, and Nagata are all ruled out,
 # so it must be Kamal.
 print("=" * 55)
 print("Step 3: Kamal must be MCRN (elimination)")

@@ -1,25 +1,11 @@
 from logic import *
 from itertools import permutations
 
-# ============================================================
-# CS 362 - Assignment 3: Hero Villain
-# Spring 2026
-#
-# Determine which political faction each Rocinante crew member
-# belongs to, using propositional logic.
-#
-# Characters: James Holden, Alex Kamal, Joe Miller, Naomi Nagata
-# Factions:   Belters (non-terrorists), OPA (terrorists),
-#             MCRN (military), United Nations
-#
-# Constraint: each character belongs to exactly one faction,
-# and each faction is associated with exactly one character.
-# ============================================================
+# CS 362 - Assignment 3
+# Figure out which faction each Rocinante crew member belongs to.
 
-
-# -- Proposition variables --
-# Naming: <character>_is_<faction>
-# e.g. holden_is_un = True means James Holden belongs to the UN
+# Each variable is True if that character belongs to that faction.
+# Format: <character>_is_<faction>
 
 holden_is_mcrn, holden_is_belters, holden_is_opa, holden_is_un = vars(
     'holden_is_mcrn', 'holden_is_belters', 'holden_is_opa', 'holden_is_un'
@@ -35,22 +21,16 @@ nagata_is_mcrn, nagata_is_belters, nagata_is_opa, nagata_is_un = vars(
 )
 
 
-# -- Given facts --
-#
-# Fact 1: James Holden belongs to the United Nations (through his parents)
-# Fact 2: Naomi Nagata is either a Belter or a member of the OPA
-# Fact 3: Joe Miller is NOT associated with the MCRN
+# Given facts:
+# Fact 1: Holden is United Nations
+# Fact 2: Nagata is Belters or OPA
+# Fact 3: Miller is not MCRN
 
 
-# ============================================================
-# Step-by-step logical derivation
-# ============================================================
-
+# Step 1: Holden is UN, so he can't also be MCRN
 print("=" * 55)
 print("Step 1: Holden is UN => Holden is NOT MCRN")
 print("=" * 55)
-# One character, one faction. If Holden is UN, he can't also be MCRN.
-# Modus ponens: (holden_is_un => ~holden_is_mcrn), holden_is_un |- ~holden_is_mcrn
 step1 = ArgumentForm(
     holden_is_un >> ~holden_is_mcrn,
     holden_is_un,
@@ -60,10 +40,10 @@ step1.print_truth_table()
 print("Valid:", step1.is_valid(), "\n")
 
 
+# Step 2: Nagata is Belters or OPA, so she can't be MCRN
 print("=" * 55)
 print("Step 2: Nagata is Belters or OPA => Nagata is NOT MCRN")
 print("=" * 55)
-# If Nagata is already in {Belters, OPA}, she can't also be MCRN.
 step2 = ArgumentForm(
     (nagata_is_belters | nagata_is_opa) >> ~nagata_is_mcrn,
     nagata_is_belters | nagata_is_opa,
@@ -73,39 +53,30 @@ step2.print_truth_table()
 print("Valid:", step2.is_valid(), "\n")
 
 
+# Step 3: Someone has to be MCRN. Holden, Miller, and Nagata are all ruled out,
+# so it must be Kamal.
 print("=" * 55)
 print("Step 3: Kamal must be MCRN (elimination)")
 print("=" * 55)
-# Every faction must have exactly one member, so someone is MCRN.
-# We've ruled out Holden (UN), Nagata (Belters/OPA), and Miller (given).
-# Only Kamal remains.
 someone_is_mcrn = holden_is_mcrn | kamal_is_mcrn | miller_is_mcrn | nagata_is_mcrn
 step3 = ArgumentForm(
-    someone_is_mcrn,     # at least one character is MCRN
-    ~holden_is_mcrn,     # not Holden (he's UN, from Step 1)
-    ~miller_is_mcrn,     # not Miller (given Fact 3)
-    ~nagata_is_mcrn,     # not Nagata (from Step 2)
+    someone_is_mcrn,
+    ~holden_is_mcrn,   # ruled out in Step 1
+    ~miller_is_mcrn,   # given Fact 3
+    ~nagata_is_mcrn,   # ruled out in Step 2
     conclusion=kamal_is_mcrn
 )
 step3.print_truth_table()
 print("Valid:", step3.is_valid(), "\n")
 
 
-# ============================================================
-# Enumerate all valid assignments
-# ============================================================
-# Model the problem as a bijection: each of the 4 factions maps to
-# exactly one character, so valid states are permutations of the 4 factions.
-# 4! = 24 permutations — far more efficient than a 16-variable truth table
-# which would require 2^16 = 65536 rows.
-
+# Check all 4! = 24 permutations instead of a 16-variable truth table
 FACTIONS = ['Belters', 'OPA', 'MCRN', 'United Nations']
 
 def is_consistent(holden_f, kamal_f, miller_f, nagata_f):
-    """Return True if this assignment satisfies all three given facts."""
-    fact1 = (holden_f == 'United Nations')       # Fact 1: Holden is UN
-    fact2 = (nagata_f in ['Belters', 'OPA'])     # Fact 2: Nagata is Belters or OPA
-    fact3 = (miller_f != 'MCRN')                 # Fact 3: Miller is not MCRN
+    fact1 = (holden_f == 'United Nations')
+    fact2 = (nagata_f in ['Belters', 'OPA'])
+    fact3 = (miller_f != 'MCRN')
     return fact1 and fact2 and fact3
 
 valid = [
@@ -115,10 +86,7 @@ valid = [
 ]
 
 
-# ============================================================
-# Results
-# ============================================================
-
+# Print results
 print("=" * 55)
 print("Character - Faction Assignment")
 print("=" * 55)
